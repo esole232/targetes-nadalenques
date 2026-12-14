@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creador de Targetes i Vals d'Advent</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts per a la interfície i les tipografies de les targetes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            forest: '#1E3F32',
+            berry: '#8B2635',
+            ochre: '#8C6D3F',
+            paperCream: '#FAF6F0',
+            paperSage: '#F2F5F1',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estils suaus per a la barra de desplaçament i l'ombra realista del paper */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f2eb;
+      color: #262626;
+    }
+
+    .card-shadow {
+      box-shadow:
+        0 20px 45px -12px rgba(30, 63, 50, 0.14),
+        0 4px 16px -4px rgba(0, 0, 0, 0.06),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Animació suau per al missatge de confirmació (toast) */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-forest selection:text-white">
+
+  <!-- Capçalera minimalista -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Icona SVG minimalista d'avet nadalenc -->
+        <div class="w-9 h-9 rounded-xl bg-forest text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L5 12h4l-3 6h12l-3-6h4L12 3z" />
+            <path d="M12 18v3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold text-stone-900 tracking-tight leading-tight">
+            Creador de Targetes i Vals d'Advent
+          </h1>
+          <p class="text-xs text-stone-500 hidden sm:block">
+            Personalitza els teus missatges nadalencs i descarrega'ls llestos per imprimir
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200/70">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+          Alta resolució (PNG)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contingut principal: Pantalla dividida (Controls a l'esquerra, Previsualització a la dreta) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- PANELL ESQUERRE: Controls de personalització -->
+      <section class="lg:col-span-5 space-y-6">
+
+        <!-- 1. Idees ràpides per omplir -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-700 flex items-center gap-2">
+              <svg class="w-4 h-4 text-ochre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+              Idees ràpides per omplir
+            </h2>
+            <span class="text-xs text-stone-400">1 clic per aplicar</span>
+          </div>
+
+          <div id="presetsContainer" class="flex flex-wrap gap-2">
+            <!-- Els botons es generen dinàmicament via JS -->
+          </div>
+        </div>
+
+        <!-- 2. Textos de la targeta -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-700">
+              1. Text de la targeta
+            </h2>
+            <button
+              type="button"
+              id="btnClearText"
+              class="text-xs font-medium text-stone-500 hover:text-berry transition-colors px-2.5 py-1.5 rounded-lg hover:bg-stone-100"
+            >
+              Netejar text
+            </button>
+          </div>
+
+          <!-- Etiqueta superior / Dia -->
+          <div>
+            <label for="inputTopLabel" class="block text-xs font-medium text-stone-600 mb-1.5">
+              Etiqueta superior o número de dia
+            </label>
+            <input
+              type="text"
+              id="inputTopLabel"
+              maxlength="45"
+              placeholder="Ex: DIA 1 · CALENDARI D'ADVENT"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 transition"
+            />
+          </div>
+
+          <!-- Títol de la targeta -->
+          <div>
+            <label for="inputTitle" class="block text-xs font-medium text-stone-600 mb-1.5">
+              Títol del val o missatge
+            </label>
+            <input
+              type="text"
+              id="inputTitle"
+              maxlength="70"
+              placeholder="Ex: Val per un esmorzar al llit"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 transition"
+            />
+          </div>
+
+          <!-- Missatge o descripció -->
+          <div>
+            <label for="inputBody" class="block text-xs font-medium text-stone-600 mb-1.5">
+              Missatge o descripció
+            </label>
+            <textarea
+              id="inputBody"
+              rows="4"
+              maxlength="320"
+              placeholder="Escriu aquí el detall del val o una dedicatòria especial..."
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 transition resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Peu de targeta / Signatura -->
+          <div>
+            <label for="inputFooter" class="block text-xs font-medium text-stone-600 mb-1.5">
+              Peu de targeta o signatura <span class="text-stone-400 font-normal">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="inputFooter"
+              maxlength="45"
+              placeholder="Ex: T'estimo"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 transition"
+            />
+          </div>
+        </div>
+
+        <!-- 3. Estil decoratiu i Format -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-5">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-700">
+            2. Disseny i format
+          </h2>
+
+          <!-- Estils decoratius -->
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-2">
+              Motiu nadalenc minimalista
+            </label>
+            <div id="styleSelector" class="grid grid-cols-2 gap-2.5">
+              <!-- Opcions generades per JS -->
+            </div>
+          </div>
+
+          <!-- Format de la targeta -->
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-2">
+              Format i proporció
+            </label>
+            <div id="formatSelector" class="grid grid-cols-3 gap-2">
+              <!-- Opcions generades per JS -->
+            </div>
+          </div>
+
+          <!-- Tipografia -->
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-2">
+              Tipografia
+            </label>
+            <div id="fontSelector" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <!-- Opcions generades per JS -->
+            </div>
+          </div>
+
+          <!-- Colors (Fons de paper i Color principal) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <!-- Color de fons del paper -->
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-2">
+                Color del paper
+              </label>
+              <div id="bgColorSelector" class="flex items-center gap-2.5">
+                <!-- Botons circulars generats per JS -->
+              </div>
+              <p id="bgColorName" class="text-xs text-stone-500 mt-1.5">Crema càlid</p>
+            </div>
+
+            <!-- Color principal del text i detalls -->
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-2">
+                Color de tinta i detalls
+              </label>
+              <div id="inkColorSelector" class="flex items-center gap-2.5">
+                <!-- Botons circulars generats per JS -->
+              </div>
+              <p id="inkColorName" class="text-xs text-stone-500 mt-1.5">Verd bosc</p>
+            </div>
+          </div>
+
+          <!-- Textura artesanal de paper -->
+          <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-medium text-stone-700 block">Textura suau de paper de cotó</span>
+              <span class="text-[11px] text-stone-400">Aporta calidesa visual per a impressió</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="toggleTexture" checked class="sr-only peer" />
+              <div class="w-10 h-5.5 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-forest h-5"></div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANELL DRET: Previsualització en directe i descàrrega -->
+      <section class="lg:col-span-7 lg:sticky lg:top-24 space-y-4">
+        <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80 flex flex-col items-center">
+
+          <!-- Barra superior de la previsualització -->
+          <div class="w-full flex items-center justify-between mb-4">
+            <span class="text-xs font-medium text-stone-500 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Previsualització en directe
+            </span>
+            <span id="dimensionsBadge" class="text-xs font-mono text-stone-400 bg-stone-100 px-2.5 py-1 rounded-md">
+              1200 × 800 px
+            </span>
+          </div>
+
+          <!-- Contenidor del Canvas responent a l'amplada -->
+          <div class="w-full bg-stone-100/80 rounded-2xl p-4 sm:p-8 flex items-center justify-center border border-stone-200/60 min-h-[300px] sm:min-h-[420px]">
+            <div id="canvasWrapper" class="w-full flex items-center justify-center transition-all duration-300">
+              <canvas
+                id="cardCanvas"
+                class="rounded-xl card-shadow max-w-full h-auto block bg-white"
+              ></canvas>
+            </div>
+          </div>
+
+          <!-- Botons d'acció principals -->
+          <div class="w-full mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <p class="text-xs text-stone-500 text-center sm:text-left">
+              Consell: Imprimeix-la en cartolina de 200-250g per a un acabat perfecte.
+            </p>
+
+            <button
+              type="button"
+              id="btnDownload"
+              class="inline-flex items-center justify-center gap-2.5 bg-forest hover:bg-[#163026] active:scale-[0.99] text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-md shadow-forest/20 transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Descarregar imatge (PNG)
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Notificació flotant (Toast) en lloc d'alert() -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CONFIGURACIÓ I ESTAT DE L'APLICACIÓ
+     * ============================================================================
+     */
+
+    // Idees predefinides en català per omplir la targeta amb un sol clic
+    const PRESETS = [
+      {
+        id: 'esmorzar',
+        label: 'Esmorzar al llit',
+        topLabel: 'DIA 6 · CALENDARI D\'ADVENT',
+        title: 'Val per un esmorzar al llit',
+        body: 'Aquest cap de setmana no et moguis del llit; jo et porto el cafè acabat de fer i el que més et vingui de gust quan et despertis.',
+        footer: 'Amb tot el meu amor',
+      },
+      {
+        id: 'massatge',
+        label: 'Massatge sense presses',
+        topLabel: 'VAL DE BENESTAR',
+        title: 'Massatge sense presses',
+        body: '20 minuts de massatge d\'esquena o peus aquesta nit, amb música tranquil·la, llum tènue i zero interrupcions.',
+        footer: 'T\'estimo',
+      },
+      {
+        id: 'cita',
+        label: 'Cita sorpresa',
+        topLabel: 'RESERVA DATA',
+        title: 'Val per una cita sorpresa',
+        body: 'Reserva\'t aquest divendres al vespre. Jo trio el lloc i m\'encarrego de tota l\'organització; tu només t\'has de deixar portar.',
+        footer: 'Sempre junts',
+      },
+      {
+        id: 'tarda-lliure',
+        label: 'Tarda lliure de responsabilitats',
+        topLabel: 'COMODÍ D\'ADVENT',
+        title: 'Tarda lliure de responsabilitats',
+        body: 'Avui jo m\'encarrego de tot: sopar, endreçar i logística. Tu només has d\'estar al sofà amb una manta i fer el que et vingui de gust.',
+        footer: 'Et mereixes el millor',
+      },
+      {
+        id: 'sopar',
+        label: 'Comodí per triar sopar',
+        topLabel: 'VAL GASTRONÒMIC',
+        title: 'Avui tries tu el sopar',
+        body: 'Bescanviable per sopar exactament el que et vingui més de gust, ja sigui cuinat per mi amb molt d\'afecte o demanat a domicili.',
+        footer: 'Bon profit!',
+      },
+      {
+        id: 'blanc',
+        label: 'Targeta en blanc',
+        topLabel: '',
+        title: '',
+        body: '',
+        footer: '',
+      },
+    ];
+
+    // Estils decoratius vectorials minimalistes
+    const STYLES = [
+      { id: 'pine', name: 'Branques de pi i baies', desc: 'Racons botànics' },
+      { id: 'stars', name: 'Estrelles i floc minimalista', desc: 'Marc daurat fi' },
+      { id: 'mistletoe', name: 'Vesc i llaç nòrdic', desc: 'Estil escandinau' },
+      { id: 'classic', name: 'Marc clàssic net', desc: 'Doble línia i avet' },
+    ];
+
+    // Formats de resolució alta per a impressió nítida
+    const FORMATS = [
+      { id: 'horizontal', name: 'Horitzontal', ratio: '3:2', width: 1200, height: 800 },
+      { id: 'square', name: 'Quadrat', ratio: '1:1', width: 1000, height: 1000 },
+      { id: 'vertical', name: 'Vertical', ratio: '2:3', width: 800, height: 1200 },
+    ];
+
+    // Combinacions tipogràfiques
+    const FONTS = [
+      {
+        id: 'classic',
+        name: 'Clàssica Elegant',
+        previewClass: 'font-serif',
+        topFont: '600 22px "Montserrat", sans-serif',
+        titleFamily: '"Playfair Display", Georgia, serif',
+        titleWeight: '700',
+        bodyFamily: '"Cormorant Garamond", Georgia, serif',
+        bodyWeight: '500',
+        footerFamily: '"Playfair Display", Georgia, serif',
+        isScript: false,
+      },
+      {
+        id: 'script',
+        name: 'Cal·ligràfica',
+        previewClass: 'italic',
+        topFont: '600 21px "Montserrat", sans-serif',
+        titleFamily: '"Great Vibes", "Dancing Script", cursive',
+        titleWeight: '400',
+        bodyFamily: '"Cormorant Garamond", Georgia, serif',
+        bodyWeight: '600',
+        footerFamily: '"Great Vibes", "Dancing Script", cursive',
+        isScript: true,
+      },
+      {
+        id: 'modern',
+        name: 'Moderna Minimalista',
+        previewClass: 'font-sans',
+        topFont: '600 21px "Montserrat", sans-serif',
+        titleFamily: '"Montserrat", sans-serif',
+        titleWeight: '700',
+        bodyFamily: '"Montserrat", sans-serif',
+        bodyWeight: '400',
+        footerFamily: '"Montserrat", sans-serif',
+        isScript: false,
+      },
+    ];
+
+    // Colors de fons del paper
+    const BG_COLORS = [
+      { id: 'white', name: 'Blanc pur', hex: '#FFFFFF', ring: 'border-stone-300' },
+      { id: 'cream', name: 'Crema càlid', hex: '#FAF6F0', ring: 'border-amber-200' },
+      { id: 'sage', name: 'Verd sàlvia suau', hex: '#F2F5F1', ring: 'border-emerald-200' },
+    ];
+
+    // Colors principals de tinta i detalls
+    const INK_COLORS = [
+      { id: 'forest', name: 'Verd bosc', hex: '#1E3F32', accent: '#A88446' },
+      { id: 'berry', name: 'Vermell nadalenc', hex: '#8B2635', accent: '#B48E55' },
+      { id: 'charcoal', name: 'Negre carbó', hex: '#2C2C2C', accent: '#9E7B47' },
+      { id: 'gold', name: 'Daurat fosc', hex: '#8C6D3F', accent: '#6E532B' },
+    ];
+
+    // Estat reactiu de la targeta
+    const state = {
+      topLabel: PRESETS[0].topLabel,
+      title: PRESETS[0].title,
+      body: PRESETS[0].body,
+      footer: PRESETS[0].footer,
+      styleId: 'pine',
+      formatId: 'horizontal',
+      fontId: 'classic',
+      bgColorId: 'cream',
+      inkColorId: 'forest',
+      paperTexture: true,
+      activePresetId: 'esmorzar',
+    };
+
+    // Referències al DOM
+    const canvas = document.getElementById('cardCanvas');
+    const ctx = canvas.getContext('2d');
+    const inputTopLabel = document.getElementById('inputTopLabel');
+    const inputTitle = document.getElementById('inputTitle');
+    const inputBody = document.getElementById('inputBody');
+    const inputFooter = document.getElementById('inputFooter');
+    const toggleTexture = document.getElementById('toggleTexture');
+    const dimensionsBadge = document.getElementById('dimensionsBadge');
+
+    // Patró offscreen per a la textura subtil de paper artesanal
+    let paperPatternCache = null;
+
+    /**
+     * Crea una textura procedimental molt suau de paper de cotó
+     */
+    function getPaperTexturePattern() {
+      if (paperPatternCache) return paperPatternCache;
+      const off = document.createElement('canvas');
+      off.width = 160;
+      off.height = 160;
+      const octx = off.getContext('2d');
+      const imgData = octx.createImageData(160, 160);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const v = Math.random() > 0.5 ? 255 : 0;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        data[i + 3] = 5; // Extremadament subtil per no embrutar la impressió
+      }
+      octx.putImageData(imgData, 0, 0);
+      paperPatternCache = ctx.createPattern(off, 'repeat');
+      return paperPatternCache;
+    }
+
+    /**
+     * ============================================================================
+     * RENDERITZACIÓ DELS MOTIUS DECORATIUS VECTORIALS (CANVAS 2D)
+     * ============================================================================
+     */
+
+    /**
+     * Dibuixa una branca de pi delicada amb agulles, baies vermelles i detalls daurats
+     */
+    function drawPineSprig(ctx, length, scale = 1) {
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // Tija principal corbada
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(length * 0.5, -14, length, -4);
+      ctx.strokeStyle = '#3B5949';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Agulles de pi a banda i banda
+      const steps = Math.floor(length / 11);
+      for (let i = 2; i < steps; i++) {
+        const t = i / steps;
+        const bx = length * t;
+        const by = -14 * 2 * t * (1 - t) - 4 * t * t;
+        const needleLen = (1 - t * 0.45) * 32;
+
+        // Agulla superior
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + needleLen * 0.65, by - needleLen * 0.75);
+        ctx.strokeStyle = i % 2 === 0 ? '#2D4F3E' : '#4E735E';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Agulla inferior
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + needleLen * 0.6, by + needleLen * 0.72);
+        ctx.strokeStyle = i % 2 === 0 ? '#4A6E5A' : '#264435';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Branqueta daurada secundària
+      ctx.beginPath();
+      ctx.moveTo(length * 0.25, -4);
+      ctx.quadraticCurveTo(length * 0.45, 22, length * 0.65, 28);
+      ctx.strokeStyle = '#C5A059';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Fulletes daurades petites
+      const goldDots = [
+        [length * 0.42, 13],
+        [length * 0.53, 22],
+        [length * 0.65, 28],
+        [length * 0.48, 4],
+      ];
+      goldDots.forEach(([gx, gy]) => {
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, 4.5, 2.2, Math.PI / 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#C8A45D';
+        ctx.fill();
+      });
+
+      // Baies vermelles d'hivern
+      const berries = [
+        [length * 0.22, -16, 4.5],
+        [length * 0.29, -22, 3.8],
+        [length * 0.33, -12, 4.2],
+        [length * 0.58, -18, 3.6],
+      ];
+      berries.forEach(([rx, ry, r]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#9A2B36';
+        ctx.fill();
+
+        // Punt de llum subtil a cada baia
+        ctx.beginPath();
+        ctx.arc(rx - r * 0.3, ry - r * 0.3, r * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * Estil 1: Branques de pi i baies als 4 racons + marc fi interior
+     */
+    function renderStylePine(ctx, w, h, ink) {
+      const margin = 44;
+
+      // Marc fi interior amb cantonades tallades per deixar respirar les branques
+      ctx.save();
+      ctx.strokeStyle = ink.accent;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.5;
+      const cut = 135;
+
+      // Línia superior
+      ctx.beginPath();
+      ctx.moveTo(margin + cut, margin);
+      ctx.lineTo(w - margin - cut, margin);
+      ctx.stroke();
+
+      // Línia inferior
+      ctx.beginPath();
+      ctx.moveTo(margin + cut, h - margin);
+      ctx.lineTo(w - margin - cut, h - margin);
+      ctx.stroke();
+
+      // Línia esquerra
+      ctx.beginPath();
+      ctx.moveTo(margin, margin + cut);
+      ctx.lineTo(margin, h - margin - cut);
+      ctx.stroke();
+
+      // Línia dreta
+      ctx.beginPath();
+      ctx.moveTo(w - margin, margin + cut);
+      ctx.lineTo(w - margin, h - margin - cut);
+      ctx.stroke();
+      ctx.restore();
+
+      const sprigLen = Math.min(w, h) * 0.23;
+
+      // Racó superior esquerre (2 branques obertes en angle)
+      ctx.save();
+      ctx.translate(32, 32);
+      ctx.rotate(0.18);
+      drawPineSprig(ctx, sprigLen, 1);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(32, 32);
+      ctx.rotate(1.38);
+      ctx.scale(1, -1);
+      drawPineSprig(ctx, sprigLen * 0.92, 0.95);
+      ctx.restore();
+
+      // Racó superior dret
+      ctx.save();
+      ctx.translate(w - 32, 32);
+      ctx.scale(-1, 1);
+      ctx.rotate(0.18);
+      drawPineSprig(ctx, sprigLen, 1);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(w - 32, 32);
+      ctx.scale(-1, 1);
+      ctx.rotate(1.38);
+      ctx.scale(1, -1);
+      drawPineSprig(ctx, sprigLen * 0.92, 0.95);
+      ctx.restore();
+
+      // Racó inferior esquerre
+      ctx.save();
+      ctx.translate(32, h - 32);
+      ctx.scale(1, -1);
+      ctx.rotate(0.18);
+      drawPineSprig(ctx, sprigLen, 1);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(32, h - 32);
+      ctx.scale(1, -1);
+      ctx.rotate(1.38);
+      ctx.scale(1, -1);
+      drawPineSprig(ctx, sprigLen * 0.92, 0.95);
+      ctx.restore();
+
+      // Racó inferior dret
+      ctx.save();
+      ctx.translate(w - 32, h - 32);
+      ctx.scale(-1, -1);
+      ctx.rotate(0.18);
+      drawPineSprig(ctx, sprigLen, 1);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(w - 32, h - 32);
+      ctx.scale(-1, -1);
+      ctx.rotate(1.38);
+      ctx.scale(1, -1);
+      drawPineSprig(ctx, sprigLen * 0.92, 0.95);
+      ctx.restore();
+    }
+
+    /**
+     * Dibuixa una estrella de 4 puntes estilitzada
+     */
+    function drawSparkleStar(ctx, cx, cy, outerR, innerR, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / 4;
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Dibuixa un floc de neu minimalista geomètric
+     */
+    function drawMinimalSnowflake(ctx, cx, cy, radius, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+        // Eix principal
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -radius);
+        ctx.stroke();
+
+        // Branqueta en V
+        const branchY = -radius * 0.58;
+        const branchLen = radius * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(-branchLen * 0.7, branchY - branchLen * 0.7);
+        ctx.lineTo(0, branchY);
+        ctx.lineTo(branchLen * 0.7, branchY - branchLen * 0.7);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Estil 2: Estrelles i floc minimalista amb doble marc daurat
+     */
+    function renderStyleStars(ctx, w, h, ink) {
+      const m1 = 42;
+      const m2 = 54;
+      const goldColor = ink.id === 'gold' ? ink.hex : '#B8934C';
+
+      ctx.save();
+      // Marc exterior
+      ctx.strokeStyle = goldColor;
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(m1, m1, w - m1 * 2, h - m1 * 2);
+
+      // Marc interior fi
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(m2, m2, w - m2 * 2, h - m2 * 2);
+      ctx.restore();
+
+      // Flocs minimalistes als 4 racons interiors
+      const offset = 92;
+      drawMinimalSnowflake(ctx, offset, offset, 22, goldColor);
+      drawMinimalSnowflake(ctx, w - offset, offset, 22, goldColor);
+      drawMinimalSnowflake(ctx, offset, h - offset, 22, goldColor);
+      drawMinimalSnowflake(ctx, w - offset, h - offset, 22, goldColor);
+
+      // Estrelles acompanyants
+      drawSparkleStar(ctx, offset + 38, offset - 12, 8, 2.2, goldColor);
+      drawSparkleStar(ctx, offset - 12, offset + 38, 6, 1.8, goldColor);
+
+      drawSparkleStar(ctx, w - offset - 38, offset - 12, 8, 2.2, goldColor);
+      drawSparkleStar(ctx, w - offset + 12, offset + 38, 6, 1.8, goldColor);
+
+      drawSparkleStar(ctx, offset + 38, h - offset + 12, 8, 2.2, goldColor);
+      drawSparkleStar(ctx, w - offset - 38, h - offset + 12, 8, 2.2, goldColor);
+
+      // Trio d'estrelles centrat a dalt
+      drawSparkleStar(ctx, w / 2, m1, 13, 3.5, goldColor);
+      drawSparkleStar(ctx, w / 2 - 26, m1, 7, 2, goldColor);
+      drawSparkleStar(ctx, w / 2 + 26, m1, 7, 2, goldColor);
+    }
+
+    /**
+     * Estil 3: Vesc i llaç nòrdic escandinau
+     */
+    function renderStyleMistletoe(ctx, w, h, ink) {
+      const m = 48;
+      const primary = ink.hex;
+      const accent = ink.accent;
+
+      // Marc nordic amb cantonades arrodonides suaus
+      ctx.save();
+      ctx.strokeStyle = primary;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(m, m, w - m * 2, h - m * 2, 24);
+      ctx.stroke();
+      ctx.restore();
+
+      // Motiu superior centrat: branca de vesc + llaç nòrdic
+      const cx = w / 2;
+      const cy = m + 38;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Branques de vesc a esquerra i dreta
+      [-1, 1].forEach((dir) => {
+        ctx.save();
+        ctx.scale(dir, 1);
+
+        // Tija corbada
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(45, -8, 95, 10);
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Fulles ovalades de vesc
+        const leaves = [
+          { x: 32, y: -6, angle: -0.55, rx: 14, ry: 6 },
+          { x: 58, y: 1, angle: -0.4, rx: 15, ry: 6.5 },
+          { x: 84, y: 8, angle: -0.15, rx: 14, ry: 6 },
+          { x: 46, y: 4, angle: 0.65, rx: 13, ry: 5.5 },
+          { x: 72, y: 10, angle: 0.55, rx: 13, ry: 5.5 },
+        ];
+
+        leaves.forEach((lf) => {
+          ctx.save();
+          ctx.translate(lf.x, lf.y);
+          ctx.rotate(lf.angle);
+          ctx.beginPath();
+          ctx.ellipse(lf.rx * 0.7, 0, lf.rx, lf.ry, 0, 0, Math.PI * 2);
+          ctx.fillStyle = primary;
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      });
+
+      // Llaç minimalista centrat
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Llaçada esquerra
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-24, -18, -32, 8, 0, 2);
+      ctx.stroke();
+
+      // Llaçada dreta
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(24, -18, 32, 8, 0, 2);
+      ctx.stroke();
+
+      // Cintes penjants del llaç
+      ctx.beginPath();
+      ctx.moveTo(-2, 2);
+      ctx.quadraticCurveTo(-12, 18, -18, 28);
+      ctx.moveTo(2, 2);
+      ctx.quadraticCurveTo(12, 18, 18, 28);
+      ctx.stroke();
+
+      // Baies nacrades/daurades al centre
+      [
+        [-6, 6],
+        [6, 6],
+        [0, 12],
+      ].forEach(([bx, by]) => {
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#FAF6F0';
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+      });
+
+      ctx.restore();
+
+      // Petit detall inferior centrat
+      ctx.save();
+      ctx.translate(w / 2, h - m - 26);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-45, 0);
+      ctx.lineTo(-10, 0);
+      ctx.moveTo(10, 0);
+      ctx.lineTo(45, 0);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = primary;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Estil 4: Marc clàssic net amb doble línia arquitectònica i petit avet geomètric
+     */
+    function renderStyleClassic(ctx, w, h, ink) {
+      const m1 = 46;
+      const m2 = 56;
+      const primary = ink.hex;
+      const accent = ink.accent;
+
+      ctx.save();
+      // Línia exterior
+      ctx.strokeStyle = primary;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(m1, m1, w - m1 * 2, h - m1 * 2);
+
+      // Línia interior
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(m2, m2, w - m2 * 2, h - m2 * 2);
+
+      // Petits quadrats als 4 vèrtexs del marc
+      const sq = 8;
+      ctx.fillStyle = primary;
+      ctx.globalAlpha = 0.85;
+      [
+        [m1 - sq / 2, m1 - sq / 2],
+        [w - m1 - sq / 2, m1 - sq / 2],
+        [m1 - sq / 2, h - m1 - sq / 2],
+        [w - m1 - sq / 2, h - m1 - sq / 2],
+      ].forEach(([x, y]) => {
+        ctx.fillRect(x, y, sq, sq);
+      });
+      ctx.restore();
+
+      // Petit avet geomètric centrat a la part superior
+      ctx.save();
+      ctx.translate(w / 2, m2 + 46);
+      ctx.fillStyle = primary;
+
+      // Triangle superior
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.lineTo(-12, -6);
+      ctx.lineTo(12, -6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Triangle mig
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(-16, 6);
+      ctx.lineTo(16, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tronc
+      ctx.fillStyle = accent;
+      ctx.fillRect(-2.5, 6, 5, 7);
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * AJUST AUTOMÀTIC DE TEXT MULTILÍNIA I COMPOSICIÓ TIPOGRÀFICA
+     * ============================================================================
+     */
+
+    /**
+     * Divideix un text en línies respectant salts manuals (\n) i l'amplada màxima
+     */
+    function wrapTextLines(ctx, text, maxWidth) {
+      if (!text || !text.trim()) return [];
+      const paragraphs = text.split('\n');
+      const lines = [];
+
+      paragraphs.forEach((paragraph) => {
+        const words = paragraph.trim().split(/\s+/);
+        if (words.length === 0 || (words.length === 1 && words[0] === '')) {
+          lines.push('');
+          return;
+        }
+
+        let currentLine = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const word = words[i];
+          const testLine = currentLine + ' ' + word;
+          const metrics = ctx.measureText(testLine);
+          if (metrics.width <= maxWidth) {
+            currentLine = testLine;
+          } else {
+            lines.push(currentLine);
+            currentLine = word;
+          }
+        }
+        lines.push(currentLine);
+      });
+
+      return lines;
+    }
+
+    /**
+     * Dibuixa text amb espaiat entre lletres (letter-spacing) centrat
+     */
+    function drawTrackedTextCentered(ctx, text, cx, y, letterSpacing) {
+      const chars = text.split('');
+      let totalWidth = 0;
+      chars.forEach((ch, idx) => {
+        totalWidth += ctx.measureText(ch).width;
+        if (idx < chars.length - 1) totalWidth += letterSpacing;
+      });
+
+      let currentX = cx - totalWidth / 2;
+      chars.forEach((ch, idx) => {
+        ctx.fillText(ch, currentX + ctx.measureText(ch).width / 2, y);
+        currentX += ctx.measureText(ch).width + letterSpacing;
+      });
+    }
+
+    /**
+     * Funció principal que renderitza tota la targeta al Canvas d'alta resolució
+     */
+    function renderCard() {
+      const format = FORMATS.find((f) => f.id === state.formatId) || FORMATS[0];
+      const bg = BG_COLORS.find((c) => c.id === state.bgColorId) || BG_COLORS[1];
+      const ink = INK_COLORS.find((c) => c.id === state.inkColorId) || INK_COLORS[0];
+      const fontCfg = FONTS.find((f) => f.id === state.fontId) || FONTS[0];
+
+      const w = format.width;
+      const h = format.height;
+
+      // Actualitza resolució interna del canvas
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      dimensionsBadge.textContent = `${w} × ${h} px`;
+
+      // 1. Fons de paper
+      ctx.save();
+      ctx.fillStyle = bg.hex;
+      ctx.fillRect(0, 0, w, h);
+
+      // Textura artesanal opcional
+      if (state.paperTexture) {
+        const pattern = getPaperTexturePattern();
+        if (pattern) {
+          ctx.fillStyle = pattern;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+      ctx.restore();
+
+      // 2. Motius decoratius nadalencs segons l'estil triat
+      if (state.styleId === 'pine') {
+        renderStylePine(ctx, w, h, ink);
+      } else if (state.styleId === 'stars') {
+        renderStyleStars(ctx, w, h, ink);
+      } else if (state.styleId === 'mistletoe') {
+        renderStyleMistletoe(ctx, w, h, ink);
+      } else if (state.styleId === 'classic') {
+        renderStyleClassic(ctx, w, h, ink);
+      }
+
+      // 3. Càlcul de marges segurs per al text
+      const sideMargin = state.formatId === 'vertical' ? 115 : 165;
+      const maxTextWidth = w - sideMargin * 2;
+      const topSafeOffset = state.styleId === 'mistletoe' || state.styleId === 'classic' ? 40 : 12;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Preparació de mides tipogràfiques segons format i longitud del text
+      const titleBaseSize = fontCfg.isScript
+        ? state.formatId === 'vertical'
+          ? 74
+          : 82
+        : state.formatId === 'vertical'
+        ? 52
+        : 58;
+
+      const bodyLength = state.body.length;
+      let bodySize = state.formatId === 'vertical' ? 32 : 34;
+      if (fontCfg.id === 'modern') bodySize -= 4;
+      if (bodyLength > 180) bodySize -= 4;
+      if (bodyLength > 260) bodySize -= 3;
+
+      // Mesura línies del títol
+      ctx.font = `${fontCfg.titleWeight} ${titleBaseSize}px ${fontCfg.titleFamily}`;
+      const titleLines = wrapTextLines(ctx, state.title, maxTextWidth);
+      const titleLineHeight = titleBaseSize * (fontCfg.isScript ? 1.15 : 1.24);
+
+      // Mesura línies del cos del missatge
+      ctx.font = `${fontCfg.bodyWeight} ${bodySize}px ${fontCfg.bodyFamily}`;
+      const bodyLines = wrapTextLines(ctx, state.body, maxTextWidth * 0.94);
+      const bodyLineHeight = bodySize * 1.48;
+
+      // Càlcul d'alçada total del bloc central per centrar-lo verticalment amb equilibri
+      const hasTop = state.topLabel.trim().length > 0;
+      const hasTitle = titleLines.length > 0;
+      const hasBody = bodyLines.length > 0;
+      const hasFooter = state.footer.trim().length > 0;
+
+      let totalBlockHeight = 0;
+      if (hasTop) totalBlockHeight += 36 + (hasTitle || hasBody ? 28 : 0);
+      if (hasTitle) totalBlockHeight += titleLines.length * titleLineHeight + (hasBody ? 28 : 0);
+      if (hasBody) totalBlockHeight += bodyLines.length * bodyLineHeight;
+      if (hasFooter) totalBlockHeight += 42 + 34;
+
+      // Punt inicial Y centrat dins la zona segura
+      let cursorY = h / 2 + topSafeOffset - totalBlockHeight / 2;
+
+      // A) Etiqueta superior / Dia
+      if (hasTop) {
+        ctx.save();
+        ctx.font = fontCfg.topFont;
+        ctx.fillStyle = ink.accent;
+        drawTrackedTextCentered(ctx, state.topLabel.trim().toUpperCase(), w / 2, cursorY + 12, 4.5);
+
+        // Línia divisòria curta sota l'etiqueta superior
+        if (hasTitle || hasBody) {
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - 28, cursorY + 34);
+          ctx.lineTo(w / 2 + 28, cursorY + 34);
+          ctx.strokeStyle = ink.accent;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+        cursorY += 36 + (hasTitle || hasBody ? 28 : 0);
+      }
+
+      // B) Títol principal
+      if (hasTitle) {
+        ctx.save();
+        ctx.font = `${fontCfg.titleWeight} ${titleBaseSize}px ${fontCfg.titleFamily}`;
+        ctx.fillStyle = ink.hex;
+        titleLines.forEach((line, idx) => {
+          ctx.fillText(line, w / 2, cursorY + titleLineHeight * 0.5 + idx * titleLineHeight);
+        });
+        ctx.restore();
+        cursorY += titleLines.length * titleLineHeight + (hasBody ? 28 : 0);
+      }
+
+      // C) Missatge / Descripció
+      if (hasBody) {
+        ctx.save();
+        ctx.font = `${fontCfg.bodyWeight} ${bodySize}px ${fontCfg.bodyFamily}`;
+        ctx.fillStyle = ink.hex;
+        ctx.globalAlpha = 0.9;
+        bodyLines.forEach((line, idx) => {
+          ctx.fillText(line, w / 2, cursorY + bodyLineHeight * 0.5 + idx * bodyLineHeight);
+        });
+        ctx.restore();
+        cursorY += bodyLines.length * bodyLineHeight;
+      }
+
+      // D) Peu de targeta / Signatura
+      if (hasFooter) {
+        cursorY += 34;
+        ctx.save();
+        const footerSize = fontCfg.isScript ? 44 : 26;
+        const footerStyle = fontCfg.id === 'classic' ? 'italic 500' : '500';
+        ctx.font = `${footerStyle} ${footerSize}px ${fontCfg.footerFamily}`;
+        ctx.fillStyle = ink.accent;
+        ctx.fillText(state.footer.trim(), w / 2, cursorY + 18);
+        ctx.restore();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CONSTRUCCIÓ DE LA INTERFÍCIE I GESTIÓ D'ESDEVENIMENTS
+     * ============================================================================
+     */
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className =
+        'toast-enter bg-stone-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 border border-stone-700';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>${message}</span>
+      `;
+      container.innerHTML = '';
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function syncInputsFromState() {
+      inputTopLabel.value = state.topLabel;
+      inputTitle.value = state.title;
+      inputBody.value = state.body;
+      inputFooter.value = state.footer;
+    }
+
+    function renderControlsUI() {
+      // 1. Idees ràpides (Presets)
+      const presetsContainer = document.getElementById('presetsContainer');
+      presetsContainer.innerHTML = PRESETS.map((p) => {
+        const isActive = state.activePresetId === p.id;
+        return `
+          <button
+            type="button"
+            data-preset="${p.id}"
+            class="px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+              isActive
+                ? 'bg-forest text-white border-forest shadow-sm'
+                : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-forest/40 hover:bg-stone-100'
+            }"
+          >
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+
+      // 2. Estils decoratius
+      const styleSelector = document.getElementById('styleSelector');
+      styleSelector.innerHTML = STYLES.map((st) => {
+        const isSelected = state.styleId === st.id;
+        return `
+          <button
+            type="button"
+            data-style="${st.id}"
+            class="text-left p-3 rounded-xl border transition-all cursor-pointer ${
+              isSelected
+                ? 'border-forest bg-forest/[0.04] ring-1 ring-forest'
+                : 'border-stone-200 hover:border-stone-300 bg-white'
+            }"
+          >
+            <div class="text-xs font-semibold ${isSelected ? 'text-forest' : 'text-stone-800'}">
+              ${st.name}
+            </div>
+            <div class="text-[11px] text-stone-400 mt-0.5">${st.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      // 3. Formats
+      const formatSelector = document.getElementById('formatSelector');
+      formatSelector.innerHTML = FORMATS.map((fmt) => {
+        const isSelected = state.formatId === fmt.id;
+        return `
+          <button
+            type="button"
+            data-format="${fmt.id}"
+            class="py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+              isSelected
+                ? 'border-forest bg-forest/[0.04] text-forest ring-1 ring-forest'
+                : 'border-stone-200 hover:border-stone-300 text-stone-700 bg-white'
+            }"
+          >
+            <div class="text-xs font-semibold">${fmt.name}</div>
+            <div class="text-[11px] text-stone-400">${fmt.ratio}</div>
+          </button>
+        `;
+      }).join('');
+
+      // 4. Tipografies
+      const fontSelector = document.getElementById('fontSelector');
+      fontSelector.innerHTML = FONTS.map((fn) => {
+        const isSelected = state.fontId === fn.id;
+        return `
+          <button
+            type="button"
+            data-font="${fn.id}"
+            class="py-2.5 px-3 rounded-xl border text-center transition-all cursor-pointer ${
+              isSelected
+                ? 'border-forest bg-forest/[0.04] text-forest ring-1 ring-forest'
+                : 'border-stone-200 hover:border-stone-300 text-stone-700 bg-white'
+            }"
+          >
+            <span class="block text-xs font-semibold">${fn.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 5. Colors de fons del paper
+      const bgColorSelector = document.getElementById('bgColorSelector');
+      const currentBg = BG_COLORS.find((c) => c.id === state.bgColorId);
+      document.getElementById('bgColorName').textContent = currentBg ? currentBg.name : '';
+
+      bgColorSelector.innerHTML = BG_COLORS.map((c) => {
+        const isSelected = state.bgColorId === c.id;
+        return `
+          <button
+            type="button"
+            data-bgcolor="${c.id}"
+            title="${c.name}"
+            aria-label="${c.name}"
+            style="background-color: ${c.hex};"
+            class="w-9 h-9 rounded-full border-2 transition-transform cursor-pointer ${
+              isSelected ? 'border-forest scale-110 ring-2 ring-forest/20' : c.ring
+            }"
+          ></button>
+        `;
+      }).join('');
+
+      // 6. Colors de tinta i detalls
+      const inkColorSelector = document.getElementById('inkColorSelector');
+      const currentInk = INK_COLORS.find((c) => c.id === state.inkColorId);
+      document.getElementById('inkColorName').textContent = currentInk ? currentInk.name : '';
+
+      inkColorSelector.innerHTML = INK_COLORS.map((c) => {
+        const isSelected = state.inkColorId === c.id;
+        return `
+          <button
+            type="button"
+            data-inkcolor="${c.id}"
+            title="${c.name}"
+            aria-label="${c.name}"
+            style="background-color: ${c.hex};"
+            class="w-9 h-9 rounded-full border-2 transition-transform cursor-pointer ${
+              isSelected ? 'border-white scale-110 ring-2 ring-stone-900' : 'border-transparent'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    // Delegació d'esdeveniments als selectors
+    document.getElementById('presetsContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-preset]');
+      if (!btn) return;
+      const preset = PRESETS.find((p) => p.id === btn.dataset.preset);
+      if (!preset) return;
+
+      state.activePresetId = preset.id;
+      state.topLabel = preset.topLabel;
+      state.title = preset.title;
+      state.body = preset.body;
+      state.footer = preset.footer;
+
+      syncInputsFromState();
+      renderControlsUI();
+      renderCard();
+    });
+
+    document.getElementById('styleSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-style]');
+      if (!btn) return;
+      state.styleId = btn.dataset.style;
+      renderControlsUI();
+      renderCard();
+    });
+
+    document.getElementById('formatSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-format]');
+      if (!btn) return;
+      state.formatId = btn.dataset.format;
+      renderControlsUI();
+      renderCard();
+    });
+
+    document.getElementById('fontSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-font]');
+      if (!btn) return;
+      state.fontId = btn.dataset.font;
+      renderControlsUI();
+      renderCard();
+    });
+
+    document.getElementById('bgColorSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bgcolor]');
+      if (!btn) return;
+      state.bgColorId = btn.dataset.bgcolor;
+      renderControlsUI();
+      renderCard();
+    });
+
+    document.getElementById('inkColorSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-inkcolor]');
+      if (!btn) return;
+      state.inkColorId = btn.dataset.inkcolor;
+      renderControlsUI();
+      renderCard();
+    });
+
+    // Inputs de text en temps real
+    inputTopLabel.addEventListener('input', (e) => {
+      state.topLabel = e.target.value;
+      state.activePresetId = null;
+      renderControlsUI();
+      renderCard();
+    });
+
+    inputTitle.addEventListener('input', (e) => {
+      state.title = e.target.value;
+      state.activePresetId = null;
+      renderControlsUI();
+      renderCard();
+    });
+
+    inputBody.addEventListener('input', (e) => {
+      state.body = e.target.value;
+      state.activePresetId = null;
+      renderControlsUI();
+      renderCard();
+    });
+
+    inputFooter.addEventListener('input', (e) => {
+      state.footer = e.target.value;
+      state.activePresetId = null;
+      renderControlsUI();
+      renderCard();
+    });
+
+    // Textura de paper
+    toggleTexture.addEventListener('change', (e) => {
+      state.paperTexture = e.target.checked;
+      renderCard();
+    });
+
+    // Netejar text
+    document.getElementById('btnClearText').addEventListener('click', () => {
+      state.topLabel = '';
+      state.title = '';
+      state.body = '';
+      state.footer = '';
+      state.activePresetId = 'blanc';
+      syncInputsFromState();
+      renderControlsUI();
+      renderCard();
+      showToast('Camps de text buidats');
+    });
+
+    // Descarregar imatge PNG en alta resolució
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      try {
+        // Assegura que el canvas està actualitzat
+        renderCard();
+
+        // Genera un nom de fitxer net a partir del títol o etiqueta
+        const rawName = state.title.trim() || state.topLabel.trim() || 'targeta-advent';
+        const slug = rawName
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
+
+        const filename = `${slug || 'targeta-advent'}.png`;
+        const dataUrl = canvas.toDataURL('image/png');
+
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast(`Imatge descarregada: ${filename}`);
+      } catch (err) {
+        console.error('Error en generar la imatge:', err);
+        showToast('No s\'ha pogut generar la imatge. Torna-ho a provar.');
+      }
+    });
+
+    /**
+     * ============================================================================
+     * INICIALITZACIÓ
+     * ============================================================================
+     */
+    window.addEventListener('load', () => {
+      syncInputsFromState();
+      renderControlsUI();
+      renderCard();
+
+      // Torna a dibuixar un cop totes les tipografies de Google Fonts estiguin carregades
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderCard();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
